@@ -1,0 +1,55 @@
+# A fixed name keeps the same database even if this folder is renamed.
+name: dara-app-main
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: dara
+      POSTGRES_USER: dara
+      POSTGRES_PASSWORD: dara_docker_dev
+    ports:
+      # Only this computer can open the database, not other devices on the same WiFi.
+      - "127.0.0.1:5433:5432"
+    volumes:
+      - dara_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U dara -d dara"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  web:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "8081:8080"
+    environment:
+      DATABASE_URL: postgres://dara:dara_docker_dev@db:5432/dara
+      BASE_URL: ""
+      # 1 shows error details on the page. Put APP_DEBUG=1 in .env only while fixing something.
+      APP_DEBUG: "${APP_DEBUG:-0}"
+      # Optional API keys. They are read from the private .env file (copy .env.example).
+      # Never type a real key in this file: it is uploaded to GitHub.
+      PAYMONGO_SECRET_KEY: "${PAYMONGO_SECRET_KEY:-}"
+      PAYMONGO_WEBHOOK_SECRET: "${PAYMONGO_WEBHOOK_SECRET:-}"
+      GEMINI_API_KEY: "${GEMINI_API_KEY:-}"
+      BREVO_API_KEY: "${BREVO_API_KEY:-}"
+      BREVO_SENDER_EMAIL: "${BREVO_SENDER_EMAIL:-}"
+      BREVO_SENDER_NAME: "${BREVO_SENDER_NAME:-DARA}"
+      SEMAPHORE_API_KEY: "${SEMAPHORE_API_KEY:-}"
+      SEMAPHORE_SENDER_NAME: "${SEMAPHORE_SENDER_NAME:-}"
+    volumes:
+      - .:/var/www/html
+      - ./config.example.php:/var/www/html/config.php:ro
+      - dara_uploads:/var/www/html/assets/images/uploads
+      - dara_damage_photos:/var/www/html/storage/damage_photos
+
+volumes:
+  dara_pgdata:
+  dara_uploads:
+  dara_damage_photos:

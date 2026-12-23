@@ -1,0 +1,17 @@
+.git
+.gitignore
+.agents
+.vs
+.vscode
+config.php
+.env
+.env.*
+docs
+*.md
+skills-lock.json
+docker-compose.yml
+**/__pycache__
+*.pyc
+tools/gen-icons.mjs
+tools/make_schema_comparison.py
+tools/render_pages.py

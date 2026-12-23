@@ -1,0 +1,44 @@
+/* 3D product viewer on the product page. Kept in its own file so it does not
+   entangle with style.css. Colours follow the DARA palette. */
+
+/* Photo / 3D switch */
+.media-tabs { display: flex; gap: 6px; margin-bottom: 12px; }
+.media-tab {
+  display: inline-flex; align-items: center; gap: 7px;
+  min-height: 36px; padding: 7px 14px; border-radius: 999px;
+  background: #fff; border: 1px solid #e3ded5; color: #777269;
+  font: 600 12.5px/1 Arial, Helvetica, sans-serif; letter-spacing: .02em;
+  cursor: pointer; transition: background-color .15s ease, color .15s ease, border-color .15s ease;
+}
+.media-tab:hover { color: #3d3d35; border-color: #cfc7b9; }
+.media-tab.is-active { background: #8b7155; border-color: #8b7155; color: #fffdf7; }
+.media-tab svg { flex: 0 0 auto; }
+
+/* The 3D panel sits in the same frame as the photo */
+.model-viewer { position: relative; background: #eeebe5; }
+.model-viewer[hidden] { display: none; }
+.model-viewer canvas { display: block; width: 100%; height: 100%; }
+
+.model-hint {
+  position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%);
+  margin: 0; padding: 6px 12px; border-radius: 999px;
+  background: rgba(252, 251, 248, .9); border: 1px solid #e3ded5;
+  color: #777269; font-size: 12px; white-space: nowrap; pointer-events: none;
+  transition: opacity .5s ease;
+}
+/* disappears once the customer has started turning or zooming the model */
+.model-hint.is-dismissed { opacity: 0; }
+.model-status {
+  position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+  margin: 0; color: #777269; font-size: 14px; pointer-events: none;
+}
+.model-viewer.is-ready .model-status { display: none; }
+.model-progress {
+  position: absolute; left: 12%; right: 12%; bottom: 52px; height: 3px;
+  background: #e3ded5; border-radius: 2px; overflow: hidden;
+}
+.model-progress span { display: block; width: 0; height: 100%; background: #8b7155; transition: width .2s ease; }
+.model-viewer.is-ready .model-progress { display: none; }
+
+/* If the model cannot be shown, the whole switch disappears and only the photo remains */
+.model-viewer.is-failed, .model-viewer.is-failed ~ * .media-tabs { display: none; }

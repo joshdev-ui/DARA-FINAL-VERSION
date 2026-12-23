@@ -1,0 +1,5 @@
+# Pinned Python dependencies for ai/forecast.py (matches VERSIONS.md)
+xgboost==3.4.1
+pandas==3.0.6
+scikit-learn==1.9.1
+psycopg2-binary==2.9.13

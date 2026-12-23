@@ -1,0 +1,5 @@
+# Prevent script execution inside uploaded catalog image directory
+Options -Indexes -ExecCGI
+<FilesMatch "\.(php|phtml|php[3-8]|phar|cgi|pl|py|sh|exe)$">
+    Require all denied
+</FilesMatch>

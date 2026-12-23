@@ -1,0 +1,13 @@
+# Local configuration contains the DB password and API keys — keep them out of git.
+config.php
+.env
+.env.local
+.env.production
+.env*.local
+
+# Private runtime damage-evidence uploads
+storage/damage_photos/
+
+# Visual Studio cache and Python bytecode are machine files, not project files.
+.vs/
+__pycache__/
