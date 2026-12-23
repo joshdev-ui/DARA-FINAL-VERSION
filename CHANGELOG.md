@@ -1,5 +1,10 @@
 # DARA versions
 
+## v4.6 (December 23, 2026)
+- New menu on small screens: it fills the page with large centered links. No boxes, labels or dots.
+- Fixed: on small screens, the search, account and menu icons jumped to the left while scrolling.
+- Event rentals on small screens: arrows on both sides of the photo. Swiping still works.
+
 ## v4.5 (December 23, 2026)
 - Short README that only explains the site. The setup steps, test accounts and OWASP table are now in `docs/SETUP.md`.
 

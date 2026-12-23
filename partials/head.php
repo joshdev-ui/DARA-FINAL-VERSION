@@ -179,44 +179,39 @@ $customerActivityItems = $buildNavItems($customerActivityNav);
         <?php endif; ?>
         <?php if (!$useSidebar): ?>
         <button class="mobile-only menu-toggle" aria-label="Open menu" aria-expanded="false" aria-controls="mobileMenu">
-            <span class="menu-icon-open"><?= icon_menu(20) ?></span>
-            <span class="menu-icon-close"><?= icon_x(20) ?></span>
+            <span class="burger" aria-hidden="true"></span>
         </button>
         <?php endif; ?>
     </div>
 </header>
 <?php if (!$useSidebar): ?>
-<div class="mobile-menu-backdrop" id="mobileMenuBackdrop" aria-hidden="true"></div>
-<nav class="mobile-menu" id="mobileMenu" aria-label="Mobile navigation">
-    <div class="mobile-menu-group">
-        <p class="mobile-menu-label">Browse</p>
+<nav class="shop-menu" id="mobileMenu" aria-label="Menu">
+    <div class="shop-menu-main">
         <?php foreach ($navItems as [$href, $label, $active]): ?>
             <a <?= $active ? 'aria-current="page"' : '' ?> href="<?= url($href) ?>"><?= e($label) ?></a>
         <?php endforeach; ?>
     </div>
     <?php if ($customerActivityItems): ?>
-        <div class="mobile-menu-group">
-            <p class="mobile-menu-label">My activity</p>
-            <?php foreach ($customerActivityItems as [$href, $label, $active]): ?>
-                <a <?= $active ? 'aria-current="page"' : '' ?> href="<?= url($href) ?>"><?= e($label) ?></a>
-            <?php endforeach; ?>
-        </div>
-        <div class="mobile-menu-group">
-            <p class="mobile-menu-label">Account</p>
-            <a <?= $current === 'profile.php' ? 'aria-current="page"' : '' ?> href="<?= url('/profile.php') ?>">Account settings</a>
-            <form method="post" action="<?= url('/logout.php') ?>" class="mobile-menu-logout">
-                <?= csrf_field() ?>
-                <button type="submit">Log out</button>
-            </form>
-        </div>
-    <?php elseif ($isStaff): ?>
-        <div class="mobile-menu-group"><a href="<?= url(home_for($role)) ?>">Back to dashboard</a></div>
-    <?php elseif (!$u): ?>
-        <div class="mobile-menu-group mobile-menu-auth">
-            <a class="mobile-menu-btn-secondary" href="<?= url('/login.php') ?>">Log in</a>
-            <a class="mobile-menu-btn-primary" href="<?= url('/register.php') ?>">Sign up</a>
-        </div>
+    <div class="shop-menu-mine">
+        <?php foreach ($customerActivityItems as [$href, $label, $active]): ?>
+            <a <?= $active ? 'aria-current="page"' : '' ?> href="<?= url($href) ?>"><?= e($label) ?></a>
+        <?php endforeach; ?>
+        <a <?= $current === 'profile.php' ? 'aria-current="page"' : '' ?> href="<?= url('/profile.php') ?>">My Account</a>
+    </div>
     <?php endif; ?>
+    <div class="shop-menu-end">
+        <?php if ($isStaff): ?>
+            <a class="text-link" href="<?= url(home_for($role)) ?>">Back to dashboard</a>
+        <?php elseif ($u): ?>
+            <form method="post" action="<?= url('/logout.php') ?>">
+                <?= csrf_field() ?>
+                <button type="submit" class="text-link">Log out</button>
+            </form>
+        <?php else: ?>
+            <a class="text-link" href="<?= url('/login.php') ?>">Log in</a>
+            <a class="solid" href="<?= url('/register.php') ?>">Sign up</a>
+        <?php endif; ?>
+    </div>
 </nav>
 <?php endif; ?>
 <?php if ($useSidebar) require __DIR__ . '/sidebar.php'; ?>

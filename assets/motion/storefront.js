@@ -84,6 +84,34 @@
     window.addEventListener('popstate', function () { window.location.reload(); });
   }
 
+  // ---- Event rentals: arrows for the row (small screens, or animation off) ----
+  var row = $('[data-rail] .rail-track');
+  if (row) {
+    var arrows = $$('[data-rail-go]'), rentCards = $$('.product-card', row);
+    var middle = function () { // the card nearest to the middle
+      var mid = row.scrollLeft + row.clientWidth / 2, best = 0, gap = Infinity;
+      rentCards.forEach(function (c, i) {
+        var d = Math.abs(c.offsetLeft - row.offsetLeft + c.offsetWidth / 2 - mid);
+        if (d < gap) { gap = d; best = i; }
+      });
+      return best;
+    };
+    var ends = function () {
+      var i = middle();
+      arrows[0].disabled = i === 0;
+      arrows[1].disabled = i === rentCards.length - 1;
+    };
+    arrows.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var c = rentCards[Math.min(rentCards.length - 1, Math.max(0, middle() + +btn.dataset.railGo))];
+        row.scrollTo({ left: c.offsetLeft - row.offsetLeft - (row.clientWidth - c.offsetWidth) / 2, behavior: motion ? 'smooth' : 'auto' });
+      });
+    });
+    row.addEventListener('scroll', ends, { passive: true });
+    window.addEventListener('resize', ends, { passive: true });
+    ends();
+  }
+
   if (!motion) return;
 
   // ---- Headings rise line by line ---------------------------------------

@@ -31,7 +31,47 @@ body.shop .site-header > nav { gap: 30px; }
 body.shop .site-header nav a { padding-block: 9px; font-size: 16px; font-weight: 600; }
 body.shop .site-header nav a[aria-current='page'] { font-weight: 600; }
 @media (max-width: 1280px) { body.shop .site-header > nav { gap: 20px; } }
-@media (max-width: 1050px) { body.shop { --bar: 68px; } body.shop .site-header { grid-template-columns: auto 1fr; } }
+@media (max-width: 1050px) { body.shop { --bar: 68px; } body.shop .site-header, body.shop .site-header.scrolled { grid-template-columns: auto 1fr; } }
+
+/* Menu button: three lines that turn into an X */
+.burger, .burger::before, .burger::after { display: block; width: 22px; height: 2px; background: currentColor; transition: transform .35s cubic-bezier(.22, 1, .36, 1), background-color .2s; }
+.burger { position: relative; }
+.burger::before, .burger::after { content: ''; position: absolute; left: 0; top: 0; }
+.burger::before { transform: translateY(-7px); }
+.burger::after { transform: translateY(7px); }
+[aria-expanded='true'] > .burger { background: transparent; }
+[aria-expanded='true'] > .burger::before, [aria-expanded='true'] > .burger::after { background: #2b2923; }
+[aria-expanded='true'] > .burger::before { transform: rotate(45deg); }
+[aria-expanded='true'] > .burger::after { transform: rotate(-45deg); }
+body.shop .menu-toggle { padding: 0; align-items: center; justify-content: center; }
+body.shop .menu-toggle, body.shop .menu-toggle:hover { border-radius: 0; background: none; color: #2b2923; }
+
+/* Menu on small screens: fills the page under the header */
+.shop-menu { display: none; }
+@media (max-width: 1050px) {
+  html.menu-open { overflow: hidden; scrollbar-gutter: stable; }
+  .shop-menu { position: fixed; inset: var(--bar) 0 0; z-index: 49; display: flex; flex-direction: column; align-items: center; overflow-y: auto; overscroll-behavior: contain;
+    padding: clamp(20px, 5vh, 52px) 5% 40px; background: #fcfbf8; text-align: center;
+    clip-path: inset(0 0 100% 0); visibility: hidden; transition: clip-path .5s cubic-bezier(.22, 1, .36, 1), visibility 0s .5s; }
+  .shop-menu.open { clip-path: inset(0); visibility: visible; transition-delay: 0s; }
+  .shop-menu > div { display: flex; flex-direction: column; align-items: center; margin-block: auto 0; }
+  .shop-menu > div + div { margin-top: clamp(18px, 3.4vh, 32px); }
+  .shop-menu > div:last-child { margin-bottom: auto; }
+  .shop .shop-menu :is(a, button) { display: inline-flex; align-items: center; width: auto; min-height: 46px; margin: 0; padding: 0 6px; border: 0; border-radius: 0; background: none; color: #2b2923; font: 700 18px/1.2 var(--font-sans); letter-spacing: -.01em; text-decoration: none; cursor: pointer; }
+  .shop .shop-menu-main a { min-height: 56px; font-size: 32px; letter-spacing: -.03em; }
+  .shop .shop-menu a[aria-current='page'] { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 8px; }
+  .shop .shop-menu-end { flex-direction: row; justify-content: center; gap: 30px; }
+  .shop .shop-menu-end form { margin: 0; }
+  .shop .shop-menu-end .text-link { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 6px; }
+  .shop .shop-menu-end .solid { min-height: 50px; padding: 0 32px; background: #8b7155; color: #fff; }
+  .shop .shop-menu :is(a, button):hover { color: #745b40; }
+  .shop .shop-menu-end .solid:hover { background: #745b40; color: #fff; }
+  .shop-menu > div { opacity: 0; transform: translateY(18px); transition: opacity .3s, transform .5s cubic-bezier(.22, 1, .36, 1); }
+  .shop-menu.open > div { opacity: 1; transform: none; transition-delay: .12s; }
+  .shop-menu.open > div + div { transition-delay: .19s; }
+  .shop-menu.open > div + div + div { transition-delay: .26s; }
+}
+@media (prefers-reduced-motion: reduce) { .shop-menu, .shop-menu > div, .burger, .burger::before, .burger::after { transition: none !important; } }
 
 /* Links and buttons.
    Going to another page: bold text with a line under it, no box.
@@ -105,13 +145,22 @@ body.shop .site-header nav a[aria-current='page'] { font-weight: 600; }
 .shop .rental-showcase-band { padding: 64px 0; background: #34452f; border: 0; overflow: hidden; }
 .shop .rental-showcase-band :is(h2, h3, h3 a, .price-main, .price-main strong) { color: #fff !important; }
 .shop .rental-band-inner { max-width: none; }
-.rail-track { --card: clamp(270px, 46vw, 660px); display: flex; gap: 28px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; padding-inline: calc((100vw - var(--card)) / 2); }
+.rail-view { --card: clamp(270px, 46vw, 660px); position: relative; }
+.rail-track { display: flex; gap: 28px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; padding-inline: calc((100% - var(--card)) / 2); }
+.shop .rail-arrow { position: absolute; z-index: 2; top: calc(var(--card) * .375); right: max(8px, calc((100% - var(--card)) / 2 - 54px)); display: grid; place-items: center; width: 44px; height: 44px; min-height: 0; margin: -22px 0 0; padding: 0; border: 0; border-radius: 0; background: #fcfbf8; color: #2b2923; cursor: pointer; }
+.shop .rail-arrow.is-back { right: auto; left: max(8px, calc((100% - var(--card)) / 2 - 54px)); }
+.rail-arrow.is-back svg { transform: rotate(180deg); }
+.shop .rail-arrow:hover:not(:disabled) { background: #e9e2d6; }
+.shop .rail-arrow:disabled { opacity: 0; cursor: default; }
+.shop .rail-arrow:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+.shop .is-pinned .rail-arrow { display: none; }
 .rail-track::-webkit-scrollbar { display: none; }
 .rail-track .product-card { flex: none; width: var(--card); scroll-snap-align: center; }
 .is-pinned .rental-band-inner { display: flex; flex-direction: column; justify-content: center; height: calc(100svh - var(--bar)); min-height: 520px; }
 .shop .rental-showcase-band.is-pinned { padding-block: 0; }
 .shop .landing .is-pinned .section-heading { margin-bottom: 3svh; }
-.is-pinned .rail-track { --card: min(46vw, calc((100svh - 345px) * 1.33)); width: max-content; overflow: visible; }
+.is-pinned .rail-view { --card: min(46vw, calc((100svh - 345px) * 1.33)); }
+.is-pinned .rail-track { width: max-content; overflow: visible; padding-inline: calc((100vw - var(--card)) / 2); }
 .is-pinned .section-more { margin-top: 3svh; }
 
 /* Upholstery band: the photo grows to fill the screen, text in the middle */

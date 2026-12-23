@@ -106,26 +106,20 @@ document.addEventListener('DOMContentLoaded', function () {
       if (e.key === 'Escape' && sidebar.classList.contains('open')) setSidebar(false);
     });
   } else if (toggle && menu) {
-    var menuBackdrop = document.getElementById('mobileMenuBackdrop');
-    var syncMenuTop = function () {
-      if (!header) return;
-      var bottom = Math.max(0, Math.round(header.getBoundingClientRect().bottom));
-      menu.style.setProperty('--mobile-menu-top', bottom + 'px');
-      if (menuBackdrop) menuBackdrop.style.setProperty('--mobile-menu-top', bottom + 'px');
-    };
+    var behind = document.querySelectorAll('main, .site-footer');
     var setMobileMenu = function (open) {
-      if (open) syncMenuTop();
+      if (open && header) menu.style.top = Math.max(0, Math.round(header.getBoundingClientRect().bottom)) + 'px';
       menu.classList.toggle('open', open);
-      if (menuBackdrop) menuBackdrop.classList.toggle('open', open);
+      // The page under the menu does not scroll and cannot be reached with Tab.
+      document.documentElement.classList.toggle('menu-open', open);
+      behind.forEach(function (el) { el.inert = open; });
+      if (window.daraLenis) window.daraLenis[open ? 'stop' : 'start']();
       toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
       toggle.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
     };
     toggle.addEventListener('click', function () {
       setMobileMenu(!menu.classList.contains('open'));
     });
-    if (menuBackdrop) {
-      menuBackdrop.addEventListener('click', function () { setMobileMenu(false); });
-    }
     menu.addEventListener('click', function (e) {
       if (e.target.closest('a')) setMobileMenu(false);
     });
@@ -136,11 +130,7 @@ document.addEventListener('DOMContentLoaded', function () {
       }
     });
     window.addEventListener('resize', function () {
-      if (window.innerWidth > 1050 && menu.classList.contains('open')) {
-        setMobileMenu(false);
-      } else if (menu.classList.contains('open')) {
-        syncMenuTop();
-      }
+      if (window.innerWidth > 1050 && menu.classList.contains('open')) setMobileMenu(false);
     }, { passive: true });
   }
 

@@ -119,8 +119,12 @@ require __DIR__ . '/partials/head.php';
             <div class="section-heading">
                 <h2>Event rentals</h2>
             </div>
-            <div class="rail-track">
-                <?php foreach ($rentals as $i) render_storefront_card($i); ?>
+            <div class="rail-view">
+                <button type="button" class="rail-arrow is-back" data-rail-go="-1" aria-label="Previous rental"><?= icon_arrow_right(22) ?></button>
+                <div class="rail-track">
+                    <?php foreach ($rentals as $i) render_storefront_card($i); ?>
+                </div>
+                <button type="button" class="rail-arrow" data-rail-go="1" aria-label="Next rental"><?= icon_arrow_right(22) ?></button>
             </div>
             <p class="section-more"><a class="button sage" href="<?= url('/customer/catalog.php?type=rental') ?>">All rentals</a></p>
         </div>
